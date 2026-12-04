@@ -18,9 +18,7 @@ int main()
   for (char c : file_str)
   {
     auto diff = fan::math::modi(map[c] - map[prev], 6);
-    if (diff == 0) {
-      diff = 6;
-    }
+    diff += !diff * 6;
     distance += diff;
     prev = c;
   }
