@@ -3,29 +3,29 @@ import fan;
 
 using grid_t = std::vector<std::vector<char>>;
 
-constexpr bool is_corner(auto c) {
-  return c && c == '#';
+bool is_corner(auto c) {
+  return c == '#';
 }
 
-constexpr bool has_other_edges(const grid_t& grid, fan::vec2i p, fan::vec2i d) {
+bool has_other_edges(const grid_t& grid, fan::vec2i p, fan::vec2i d) {
   return is_corner(grid[p.y][p.x])                      &&
          is_corner(fan::at(grid, p.offset_x(d.x * -1))) && 
          is_corner(fan::at(grid, p.offset_y(d.y * -1)));
 }
 
-constexpr int count_rects(const grid_t& grid, fan::vec2i pos) {
+int count_rects(const grid_t& grid, fan::vec2i pos) {
+  if (!is_corner(grid[pos.y][pos.x])) {
+    return false;
+}
   int count = 0;
-  for (auto c : fan::ray(grid, pos)) {
-      count += has_other_edges(grid, c, c - pos);
+  for (auto cell : fan::ray(grid, pos)) {
+      count += has_other_edges(grid, cell, cell - pos);
   }
-  return count * is_corner(grid[pos.y][pos.x]);
+  return count;
 }
 
 int main() {
-
   std::string file = fan::io::file::read("input.txt");
-
-  fan::time::scope_timer_print s;
 
   grid_t grid = file
     | std::views::split('\n')
@@ -38,4 +38,5 @@ int main() {
       count += count_rects(grid, {x, y});
     }
   }
+  fan::print(count);
 }
